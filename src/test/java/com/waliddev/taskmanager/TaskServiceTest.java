@@ -7,6 +7,8 @@ import com.waliddev.taskmanager.exception.ResourceNotFoundException;
 import com.waliddev.taskmanager.repository.TaskRepository;
 import com.waliddev.taskmanager.repository.UserRepository;
 import com.waliddev.taskmanager.service.TaskService;
+
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -88,4 +90,6 @@ class TaskServiceTest {
         assertThatThrownBy(() -> taskService.deleteTask(99L))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
+    @AfterEach
+void tearDown() { SecurityContextHolder.clearContext(); }
 }

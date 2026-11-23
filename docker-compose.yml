@@ -1,31 +1,38 @@
 services:
-  mysql:
-    image: mysql:8.0
-    container_name: taskmanager-db
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: taskmanager
-    ports:
-      - "3306:3306"
+   db:
+    image: postgres:16
+    restart: always
+    # set shared memory limit when using docker compose
+    shm_size: 128mb
+    # or set shared memory limit when deploy via swarm stack
     volumes:
-      - mysql-data:/var/lib/mysql
+      - type: tmpfs
+        target: /dev/shm
+        tmpfs:
+          size: 134217728 # 128*2^20 bytes = 128Mb
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: taskmanager
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      interval: 10s
-      retries: 5
-
-  app:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d taskmanager"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+    ports:
+    - "5433:5432"
+   app:
     build: .
     container_name: taskmanager-api
     ports:
       - "8080:8080"
     environment:
-      DB_USERNAME: root
-      DB_PASSWORD: root
+      DB_USERNAME: postgres
+      DB_PASSWORD: password
       JWT_SECRET: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/taskmanager?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/taskmanager
     depends_on:
-      mysql:
+      db:
         condition: service_healthy
 
 volumes:
